@@ -1,0 +1,116 @@
+<Window x:Class="FrameForge.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FrameForge" Height="790" Width="1240" MinHeight="680" MinWidth="1000"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource BackgroundBrush}"
+        Foreground="{StaticResource TextBrush}">
+    <Window.Resources>
+        <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="0,3"/>
+            <Setter Property="Padding" Value="14,12"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+            <Setter Property="CornerRadius" Value="15"/>
+            <Setter Property="Padding" Value="22"/>
+            <Setter Property="Margin" Value="0,0,14,14"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="238"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="#141A25" Padding="18">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <StackPanel Orientation="Horizontal" Margin="4,8,0,30">
+                        <Border Width="38" Height="38" CornerRadius="11" Background="#183D51">
+                            <TextBlock Text="F" Foreground="{StaticResource AccentBrush}" FontSize="23" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="FRAMEFORGE" FontWeight="Bold" FontSize="16" LetterSpacing="1"/>
+                            <TextBlock Text="GAMING UTILITIES" FontSize="9" Foreground="{StaticResource MutedBrush}" CharacterSpacing="2"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBlock Text="WORKSPACE" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="10,0,0,8"/>
+                    <Button Style="{StaticResource NavButton}" Content="▦   Dashboard" Click="Dashboard_Click"/>
+                    <Button Style="{StaticResource NavButton}" Content="⚡   Windows tuning" Click="Tuning_Click"/>
+                    <Button Style="{StaticResource NavButton}" Content="◈   Hardware" Click="Hardware_Click"/>
+                    <Button Style="{StaticResource NavButton}" Content="↓   Fresh install" Click="FreshInstall_Click"/>
+                    <Button Style="{StaticResource NavButton}" Content="◷   Restore &amp; logs" Click="Restore_Click"/>
+                </StackPanel>
+                <Border DockPanel.Dock="Bottom" Background="#1B2635" CornerRadius="12" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="SAFE MODE" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="11"/>
+                        <TextBlock Text="Reversible user-level changes only." TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" FontSize="11" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="34,27,24,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock x:Name="PageEyebrow" Text="OVERVIEW" Foreground="{StaticResource AccentBrush}" FontSize="10" FontWeight="Bold" CharacterSpacing="2"/>
+                    <TextBlock x:Name="PageTitle" Text="Your gaming setup" FontSize="29" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="PageSubtitle" Text="A clear view of your system. No fake FPS promises." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Border DockPanel.Dock="Right" Background="#1B2635" CornerRadius="10" Padding="12,8" VerticalAlignment="Center">
+                    <TextBlock Text="●  SYSTEM READY" Foreground="#7FE0B2" FontSize="10" FontWeight="Bold"/>
+                </Border>
+            </DockPanel>
+
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <Grid x:Name="ContentHost">
+                    <StackPanel x:Name="DashboardPanel">
+                        <Border Background="#173247" CornerRadius="17" Padding="26" Margin="0,0,0,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="PERFORMANCE, WITHOUT THE MYTHS" Foreground="#9DDCF4" FontSize="10" FontWeight="Bold" CharacterSpacing="2"/>
+                                    <TextBlock Text="Make every setting count." FontSize="25" FontWeight="SemiBold" Margin="0,8,0,6"/>
+                                    <TextBlock Text="Review safe Windows tweaks, keep a rollback path, and measure changes in your actual games."
+                                               Foreground="#C3DCE9" TextWrapping="Wrap" MaxWidth="580"/>
+                                    <Button Content="Review Windows settings  →" Background="{StaticResource AccentBrush}" Foreground="#07131B"
+                                            BorderThickness="0" HorizontalAlignment="Left" Margin="0,18,0,0" Click="Tuning_Click"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="✦" FontSize="76" Foreground="#6AC8ED" VerticalAlignment="Center" Margin="20,0"/>
+                            </Grid>
+                        </Border>
+                        <UniformGrid Columns="3">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel><TextBlock Text="CPU" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="CpuValue" Text="Detecting…" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,9,0,4"/><TextBlock x:Name="CoreValue" Text="Logical processors" Foreground="{StaticResource MutedBrush}" FontSize="11"/></StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel><TextBlock Text="MEMORY" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="RamValue" Text="Detecting…" FontSize="22" FontWeight="SemiBold" Margin="0,9,0,4"/><TextBlock x:Name="RamFreeValue" Text="Available" Foreground="{StaticResource MutedBrush}" FontSize="11"/></StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel><TextBlock Text="WINDOWS" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="WindowsValue" Text="Detecting…" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,9,0,4"/><TextBlock Text="Operating system" Foreground="{StaticResource MutedBrush}" FontSize="11"/></StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Optimization status" FontSize="18" FontWeight="SemiBold"/>
+                                <TextBlock Text="FrameForge does not invent a percentage score. Apply only settings you understand, then compare frame times in-game."
+                                           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                <Button Content="Open tuning center" HorizontalAlignment="Left" Margin="0,16,0,0" Click="Tuning_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+            <TextBlock Grid.Row="2" Text="FRAMEFORGE 0.1.0  •  Changes are reversible where supported"
+                       Foreground="#68788E" FontSize="10" Margin="0,15,0,0"/>
+        </Grid>
+    </Grid>
+</Window>
