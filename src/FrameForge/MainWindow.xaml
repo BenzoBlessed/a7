@@ -77,7 +77,7 @@
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="PERFORMANCE, WITHOUT THE MYTHS" Foreground="#9DDCF4" FontSize="10" FontWeight="Bold" CharacterSpacing="2"/>
+                                    <TextBlock Text="PERFORMANCE, WITHOUT THE MYTHS" Foreground="#9DDCF4" FontSize="10" FontWeight="Bold"/>
                                     <TextBlock Text="Make every setting count." FontSize="25" FontWeight="SemiBold" Margin="0,8,0,6"/>
                                     <TextBlock Text="Review safe Windows tweaks, keep a rollback path, and measure changes in your actual games."
                                                Foreground="#C3DCE9" TextWrapping="Wrap" MaxWidth="580"/>
