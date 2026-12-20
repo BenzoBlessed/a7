@@ -6,8 +6,9 @@ public sealed class SystemInfoService
 {
     public SystemSnapshot GetSnapshot()
     {
-        var memory = new MemoryStatus();
-        GlobalMemoryStatusEx(ref memory);
+        var memory = new MemoryStatus { Length = (uint)Marshal.SizeOf<MemoryStatus>() };
+        if (!GlobalMemoryStatusEx(ref memory))
+            throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
 
         return new SystemSnapshot(
             Environment.OSVersion.VersionString,
