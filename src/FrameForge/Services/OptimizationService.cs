@@ -21,26 +21,38 @@ public sealed class OptimizationService
 
     public IReadOnlyList<string> ApplySelected(IEnumerable<string> ids)
     {
-        var changed = new List<string>();
-        foreach (var id in ids.Distinct())
+        var requested = ids.Distinct().ToArray();
+        var changes = requested.Select(id => id switch
         {
-            switch (id)
-            {
-                case "visual-effects":
-                    SetValue(ExplorerVisualEffects, "VisualFXSetting", 2, RegistryValueKind.DWord, id);
-                    changed.Add(id);
-                    break;
-                case "transparency":
-                    SetValue(ThemesPersonalize, "EnableTransparency", 0, RegistryValueKind.DWord, id);
-                    changed.Add(id);
-                    break;
-                case "gamedvr":
-                    SetValue(GameDvrPolicy, "AppCaptureEnabled", 0, RegistryValueKind.DWord, id);
-                    changed.Add(id);
-                    break;
-            }
+            "visual-effects" => (Id: id, Path: ExplorerVisualEffects, Name: "VisualFXSetting", Value: 2),
+            "transparency" => (Id: id, Path: ThemesPersonalize, Name: "EnableTransparency", Value: 0),
+            "gamedvr" => (Id: id, Path: GameDvrPolicy, Name: "AppCaptureEnabled", Value: 0),
+            _ => throw new ArgumentException($"Unknown setting: {id}")
+        }).ToArray();
+
+        var backups = new List<RegistryBackup>();
+        foreach (var change in changes)
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(change.Path, writable: true)
+                ?? throw new InvalidOperationException($"Cannot open registry key: {change.Path}");
+            var exists = key.GetValueNames().Contains(change.Name, StringComparer.OrdinalIgnoreCase);
+            var old = exists ? key.GetValue(change.Name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) : null;
+            var kind = exists ? key.GetValueKind(change.Name).ToString() : RegistryValueKind.DWord.ToString();
+            backups.Add(new RegistryBackup(change.Path, change.Name, exists, old?.ToString(), kind));
         }
-        return changed;
+
+        // Write the complete batch backup before making the first change.
+        var backupPath = Path.Combine(_backupDirectory, $"backup-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.json");
+        File.WriteAllText(backupPath, JsonSerializer.Serialize(backups, new JsonSerializerOptions { WriteIndented = true }));
+
+        foreach (var change in changes)
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(change.Path, writable: true)
+                ?? throw new InvalidOperationException($"Cannot open registry key: {change.Path}");
+            key.SetValue(change.Name, change.Value, RegistryValueKind.DWord);
+        }
+
+        return requested;
     }
 
     public int RestoreLatest()
@@ -56,33 +68,31 @@ public sealed class OptimizationService
             using var key = Registry.CurrentUser.CreateSubKey(item.SubKey, writable: true);
             if (key is null) continue;
             if (!item.Existed)
+            {
                 key.DeleteValue(item.Name, throwOnMissingValue: false);
+            }
             else
-                key.SetValue(item.Name, item.Value!, ParseKind(item.Kind));
+            {
+                var kind = ParseKind(item.Kind);
+                object value = kind switch
+                {
+                    RegistryValueKind.DWord => int.Parse(item.Value ?? "0", System.Globalization.CultureInfo.InvariantCulture),
+                    RegistryValueKind.QWord => long.Parse(item.Value ?? "0", System.Globalization.CultureInfo.InvariantCulture),
+                    RegistryValueKind.Binary => Convert.FromBase64String(item.Value ?? ""),
+                    RegistryValueKind.MultiString => (item.Value ?? "").Split('\n'),
+                    _ => item.Value ?? ""
+                };
+                key.SetValue(item.Name, value, kind);
+            }
             restored++;
         }
+
         File.Delete(file);
         return restored;
-    }
-
-    private void SetValue(string subKey, string name, object value, RegistryValueKind kind, string tweakId)
-    {
-        using var key = Registry.CurrentUser.CreateSubKey(subKey, writable: true)
-            ?? throw new InvalidOperationException($"Cannot open registry key: {subKey}");
-
-        var existed = key.GetValueNames().Contains(name, StringComparer.OrdinalIgnoreCase);
-        var oldValue = existed ? key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) : null;
-        var oldKind = existed ? key.GetValueKind(name).ToString() : RegistryValueKind.String.ToString();
-
-        var entry = new RegistryBackup(subKey, name, existed, oldValue, oldKind, tweakId);
-        var path = Path.Combine(_backupDirectory, $"backup-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.json");
-        File.WriteAllText(path, JsonSerializer.Serialize(new[] { entry }, new JsonSerializerOptions { WriteIndented = true }));
-        key.SetValue(name, value, kind);
     }
 
     private static RegistryValueKind ParseKind(string value) =>
         Enum.TryParse<RegistryValueKind>(value, out var kind) ? kind : RegistryValueKind.String;
 
-    private sealed record RegistryBackup(
-        string SubKey, string Name, bool Existed, object? Value, string Kind, string TweakId);
+    private sealed record RegistryBackup(string SubKey, string Name, bool Existed, string? Value, string Kind);
 }
