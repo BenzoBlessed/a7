@@ -33,8 +33,8 @@
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="FRAMEFORGE" FontWeight="Bold" FontSize="16" LetterSpacing="1"/>
-                            <TextBlock Text="GAMING UTILITIES" FontSize="9" Foreground="{StaticResource MutedBrush}" CharacterSpacing="2"/>
+                            <TextBlock Text="FRAMEFORGE" FontWeight="Bold" FontSize="16"/>
+                            <TextBlock Text="GAMING UTILITIES" FontSize="9" Foreground="{StaticResource MutedBrush}"/>
                         </StackPanel>
                     </StackPanel>
                     <TextBlock Text="WORKSPACE" Foreground="{StaticResource MutedBrush}" FontSize="10" Margin="10,0,0,8"/>
@@ -61,7 +61,7 @@
             </Grid.RowDefinitions>
             <DockPanel Margin="0,0,0,24">
                 <StackPanel>
-                    <TextBlock x:Name="PageEyebrow" Text="OVERVIEW" Foreground="{StaticResource AccentBrush}" FontSize="10" FontWeight="Bold" CharacterSpacing="2"/>
+                    <TextBlock x:Name="PageEyebrow" Text="OVERVIEW" Foreground="{StaticResource AccentBrush}" FontSize="10" FontWeight="Bold"/>
                     <TextBlock x:Name="PageTitle" Text="Your gaming setup" FontSize="29" FontWeight="SemiBold" Margin="0,4,0,0"/>
                     <TextBlock x:Name="PageSubtitle" Text="A clear view of your system. No fake FPS promises." Foreground="{StaticResource MutedBrush}" Margin="0,5,0,0"/>
                 </StackPanel>
